@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  
+  <!-- iOS Web App Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="YouTubeUS">
+  
+  <title>YouTube</title>
+  <meta name="description" content="An elegant, fast, ad-free, and privacy-respecting YouTube client that lets you search, stream, watch, and subscribe offline.">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  
+  <!-- Roboto Font (YouTube Standard) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-default">
+
+  <!-- Top Navigation Header -->
+  <header class="app-header">
+    <div class="header-left">
+      <button id="menu-toggle-btn" class="menu-btn" title="Guide">
+        <i data-lucide="menu"></i>
+      </button>
+      <div class="logo-container" id="logo-btn">
+        <svg class="logo-icon" viewBox="0 0 24 24" fill="#FF0000">
+          <path d="M23.498 6.163c-.272-1.022-1.074-1.826-2.097-2.099C19.558 3.5 12 3.5 12 3.5s-7.558 0-9.401.564C1.577 4.337.775 5.141.503 6.163.0 8.01.0 12 .0 12s.0 3.99.503 5.837c.272 1.022 1.074 1.826 2.097 2.099 1.843.564 9.401.564 9.401.564s7.558 0 9.401-.564c1.022-.273 1.825-1.077 2.097-2.099.503-1.847.503-5.837.503-5.837s.0-3.99-.503-5.837z"></path>
+          <polygon points="9.5 8.5 9.5 15.5 15.5 12" fill="#FFFFFF"></polygon>
+        </svg>
+        <span class="logo-text">YouTube<span class="logo-text-suffix">US</span></span>
+      </div>
+    </div>
+    
+    <div class="header-center">
+      <div class="search-bar-container">
+        <form id="search-form" class="search-form">
+          <div class="search-input-wrapper" id="search-input-wrapper">
+            <i data-lucide="search" class="search-icon-left hidden" id="search-icon-left"></i>
+            <input type="text" id="search-input" placeholder="Search" autocomplete="off">
+            <button type="button" id="clear-search-btn" class="clear-input-btn hidden" title="Clear search query">
+              <i data-lucide="x"></i>
+            </button>
+          </div>
+          <button type="submit" class="search-submit-btn" title="Search">
+            <i data-lucide="search"></i>
+          </button>
+        </form>
+        
+        <!-- Search Suggestions Dropdown -->
+        <div id="search-suggestions" class="search-suggestions hidden">
+          <!-- Dynamic suggestion rows go here -->
+        </div>
+      </div>
+      <button type="button" class="voice-search-btn" title="Search with your voice">
+        <i data-lucide="mic"></i>
+      </button>
+    </div>
+    
+    <div class="header-right">
+      <button class="icon-btn" id="quick-theme-btn" title="Toggle Theme">
+        <i data-lucide="sun" id="theme-icon"></i>
+      </button>
+      <button class="icon-btn" id="quick-settings-btn" title="Settings">
+        <i data-lucide="settings"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- App Wrapper (Header is now outside) -->
+  <div id="app-container" class="app-body">
+    
+    <!-- Sidebar Navigation -->
+    <aside id="app-sidebar" class="sidebar">
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-item active" id="nav-home">
+          <i data-lucide="home"></i>
+          <span>Home</span>
+        </a>
+        <a href="#" class="nav-item" id="nav-shorts">
+          <i data-lucide="zap"></i>
+          <span>Shorts</span>
+        </a>
+        <a href="#" class="nav-item" id="nav-trending">
+          <i data-lucide="trending-up"></i>
+          <span>Trending</span>
+        </a>
+        <a href="#" class="nav-item" id="nav-subscriptions">
+          <i data-lucide="users"></i>
+          <span>Subscriptions</span>
+          <span class="badge hidden" id="sub-badge">0</span>
+        </a>
+        <div class="sidebar-divider"></div>
+        <a href="#" class="nav-item" id="nav-library">
+          <i data-lucide="folder-heart"></i>
+          <span>Library</span>
+        </a>
+        <a href="#" class="nav-item" id="nav-history">
+          <i data-lucide="history"></i>
+          <span>History</span>
+        </a>
+        <div class="sidebar-divider"></div>
+        <div class="sidebar-section-header" id="sidebar-subs-header">Subscriptions</div>
+        <div id="sidebar-subs-list" class="sidebar-subs-list">
+          <!-- Dynamic sidebar channels render here -->
+        </div>
+        <div class="sidebar-divider" id="sidebar-subs-divider"></div>
+        <a href="#" class="nav-item" id="nav-settings">
+          <i data-lucide="settings"></i>
+          <span>Settings</span>
+        </a>
+      </nav>
+      
+      <div class="sidebar-footer">
+        <div class="status-indicator-wrapper" id="api-status-btn" title="Click to reconnect/verify API server">
+          <span class="status-dot online"></span>
+          <span class="status-text" id="active-instance-label">Connecting...</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main id="app-main" class="main-content">
+      
+      <!-- Content Pages Container -->
+      <div id="view-container" class="view-container">
+        
+        <!-- HOME / TRENDING VIEW -->
+        <section id="view-home" class="app-view">
+          <div class="category-tabs-container">
+            <div class="category-tabs" id="trending-category-chips">
+              <button class="category-chip active" data-category="Default">All Trending</button>
+              <button class="category-chip" data-category="Music">Music</button>
+              <button class="category-chip" data-category="Gaming">Gaming</button>
+              <button class="category-chip" data-category="News">News</button>
+              <button class="category-chip" data-category="Movies">Movies</button>
+            </div>
+          </div>
+          
+          <div class="loader-container" id="home-loader">
+            <div class="spinner"></div>
+            <span>Loading feed...</span>
+          </div>
+          
+          <div class="video-grid" id="home-video-grid">
+            <!-- Dynamic video cards -->
+          </div>
+        </section>
+
+        <!-- SHORTS VIEW -->
+        <section id="view-shorts" class="app-view hidden">
+          <div class="shorts-container" id="shorts-container">
+            <!-- Dynamic vertical shorts will be appended here -->
+          </div>
+          <div class="loader-container" id="shorts-loader">
+            <div class="spinner"></div>
+            <span>Loading Shorts...</span>
+          </div>
+        </section>
+
+        <!-- SEARCH RESULTS VIEW -->
+        <section id="view-search-results" class="app-view hidden">
+          <div class="section-header">
+            <h2>Search Results for: <span id="search-query-highlight">"Query"</span></h2>
+            <button class="text-btn" id="back-to-home-btn"><i data-lucide="arrow-left"></i> Back to Home</button>
+          </div>
+          
+          <div class="loader-container" id="search-loader">
+            <div class="spinner"></div>
+            <span>Searching...</span>
+          </div>
+          
+          <div class="video-grid" id="search-video-grid">
+            <!-- Dynamic search results -->
+          </div>
+        </section>
+        
+        <!-- VIDEO PLAYER VIEW -->
+        <section id="view-player" class="app-view hidden">
+          <div class="player-layout">
+            
+            <!-- Left Side: Player, Title, Channel, Description, Comments -->
+            <div class="player-main">
+              <div class="video-wrapper">
+                <div class="player-container">
+                  <iframe id="video-iframe" src="" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                  <!-- Custom player control overlay -->
+                  <div class="player-controls-bar" id="player-controls-bar">
+                    <div class="controls-left">
+                      <button class="control-bar-btn" id="ctrl-play-btn" title="Play (Space/k)">
+                        <i data-lucide="play"></i>
+                      </button>
+                      <button class="control-bar-btn" id="ctrl-next-btn" title="Next video">
+                        <i data-lucide="skip-forward"></i>
+                      </button>
+                      <div class="volume-control-group">
+                        <button class="control-bar-btn" id="ctrl-volume-btn" title="Mute (m)">
+                          <i data-lucide="volume-2"></i>
+                        </button>
+                        <input type="range" id="ctrl-volume-slider" min="0" max="100" value="50" class="volume-slider">
+                      </div>
+                    </div>
+                    <div class="controls-right">
+                      <!-- Playback Speed -->
+                      <div class="speed-control-wrap" id="speed-control-wrap">
+                        <button class="control-bar-btn speed-btn" id="ctrl-speed-btn" title="Playback Speed">
+                          <span id="speed-display">1×</span>
+                        </button>
+                        <div class="speed-menu hidden" id="speed-menu">
+                          <button class="speed-option" data-speed="0.25">0.25×</button>
+                          <button class="speed-option" data-speed="0.5">0.5×</button>
+                          <button class="speed-option" data-speed="0.75">0.75×</button>
+                          <button class="speed-option active" data-speed="1">Normal</button>
+                          <button class="speed-option" data-speed="1.25">1.25×</button>
+                          <button class="speed-option" data-speed="1.5">1.5×</button>
+                          <button class="speed-option" data-speed="1.75">1.75×</button>
+                          <button class="speed-option" data-speed="2">2×</button>
+                        </div>
+                      </div>
+                      <!-- Theater Mode -->
+                      <button class="control-bar-btn" id="ctrl-theater-btn" title="Theater Mode (t)">
+                        <i data-lucide="layout-template"></i>
+                      </button>
+                      <!-- Fullscreen -->
+                      <button class="control-bar-btn" id="ctrl-fullscreen-btn" title="Fullscreen (f)">
+                        <i data-lucide="maximize"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="video-info-section">
+                <h1 id="player-title" class="video-title">Video Title</h1>
+                
+                <!-- 1:1 YouTube Row: Channel Details + Actions -->
+                <div class="player-actions-row">
+                  <!-- Channel info block -->
+                  <div class="channel-block">
+                    <div class="channel-left" id="player-channel-link" style="cursor: pointer;">
+                      <img id="player-channel-avatar" class="channel-avatar" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2'/%3E%3C/svg%3E" alt="Avatar">
+                      <div class="channel-details">
+                        <h3 id="player-channel-name" class="channel-name">Channel Name</h3>
+                        <span id="player-channel-subs" class="channel-subs">0 subscribers</span>
+                      </div>
+                    </div>
+                    <button class="subscribe-btn" id="player-subscribe-btn">Subscribe</button>
+                  </div>
+                  
+                  <!-- Playback actions block -->
+                  <div class="actions-block">
+                    <button class="action-btn-pill primary" id="player-next-btn" title="Play next video">
+                      <i data-lucide="skip-forward"></i>
+                      <span>Next</span>
+                    </button>
+
+                    <div class="split-pill-group">
+                      <button class="action-btn-pill-split left like-btn" id="player-like-btn" title="Like this video">
+                        <i data-lucide="thumbs-up"></i>
+                        <span id="player-likes">Like</span>
+                      </button>
+                      <div class="split-pill-divider"></div>
+                      <button class="action-btn-pill-split right dislike-btn" id="player-dislike-btn" title="Dislike this video">
+                        <i data-lucide="thumbs-down"></i>
+                      </button>
+                    </div>
+                    <button class="action-btn-pill" id="player-playlist-btn" title="Save to playlist">
+                      <i data-lucide="plus"></i>
+                      <span>Save</span>
+                    </button>
+                    <button class="action-btn-pill" id="player-share-btn" title="Share this video">
+                      <i data-lucide="share-2"></i>
+                      <span>Share</span>
+                    </button>
+                    <button class="action-btn-pill" id="player-yt-btn" title="Open in YouTube">
+                      <i data-lucide="external-link"></i>
+                      <span>YouTube</span>
+                    </button>
+                  </div>
+                </div>
+                
+                <!-- Collapsible Description Box -->
+                <div class="description-block" id="description-box">
+                  <div class="description-header-info">
+                    <span id="player-views" class="description-meta-item">0 views</span>
+                    <span id="player-date" class="description-meta-item">Date</span>
+                  </div>
+                  <div class="description-content" id="player-description">
+                    Video description text goes here...
+                  </div>
+                  <button class="desc-toggle-btn" id="desc-toggle-btn">...more</button>
+                </div>
+              </div>
+              
+              <!-- Comments Section -->
+              <div class="comments-section">
+                <div class="comments-header">
+                  <div class="comments-header-left" style="display: flex; align-items: center; justify-content: space-between; width: 100%; flex-wrap: wrap; gap: 12px;">
+                    <h2>Comments (<span id="comments-count">0</span>)</h2>
+                    <div class="sort-comments-dropdown" style="position: relative;">
+                      <button type="button" class="text-btn" id="sort-comments-btn" title="Sort comments">
+                        <i data-lucide="arrow-up-down"></i>
+                        <span>Sort by</span>
+                      </button>
+                      <div class="sort-menu hidden" id="sort-menu">
+                        <button type="button" class="sort-option active" data-sort="top">Top comments</button>
+                        <button type="button" class="sort-option" data-sort="newest">Newest first</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Toggle Comments Button -->
+                <button type="button" id="toggle-comments-btn" class="comments-toggle-btn">
+                  <span class="btn-content-left">
+                    <i data-lucide="message-square"></i>
+                    <span id="toggle-comments-text">Show Comments</span>
+                  </span>
+                  <i data-lucide="chevron-down" class="chevron-icon" id="toggle-comments-chevron"></i>
+                </button>
+
+                <!-- Collapsible Wrapper -->
+                <div id="comments-collapsible" class="comments-collapsible collapsed">
+                  <!-- Add Comment Input Box -->
+                  <div class="add-comment-section" id="add-comment-section">
+                    <img class="comment-avatar" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2'/%3E%3C/svg%3E" alt="My avatar" id="my-comment-avatar">
+                    <div class="comment-input-container">
+                      <input type="text" id="comment-input-field" placeholder="Add a comment..." autocomplete="off">
+                      <div class="comment-buttons hidden" id="comment-buttons-bar">
+                        <button type="button" class="text-btn" id="cancel-comment-btn">Cancel</button>
+                        <button type="button" class="action-btn-pill primary" id="submit-comment-btn" disabled>Comment</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="loader-container" id="comments-loader">
+                    <div class="spinner"></div>
+                    <span>Loading comments...</span>
+                  </div>
+                  <div id="comments-container" class="comments-container">
+                    <!-- Dynamic comments -->
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Right Side: Recommendations Sidebar -->
+            <div class="player-sidebar">
+              <div class="sidebar-header-row">
+                <h3 class="sidebar-section-title">Up Next</h3>
+                <div class="autoplay-toggle-wrapper">
+                  <span class="autoplay-label">Autoplay</span>
+                  <label class="switch">
+                    <input type="checkbox" id="autoplay-toggle" checked>
+                    <span class="slider round"></span>
+                  </label>
+                </div>
+              </div>
+              <div id="related-videos-container" class="related-grid">
+                <!-- Dynamic related videos -->
+              </div>
+            </div>
+          </div>
+        </section>
+        
+        <!-- CHANNEL VIEW -->
+        <section id="view-channel" class="app-view hidden">
+          <div class="channel-profile-header">
+            <div class="channel-banner-container" id="channel-banner-wrap">
+              <img id="channel-banner" class="channel-banner" src="" alt="Banner">
+            </div>
+            <div class="channel-profile-bar">
+              <div class="profile-info-group">
+                <img id="channel-avatar" class="channel-profile-avatar" src="" alt="Avatar">
+                <div class="profile-text-group">
+                  <h2 id="channel-name-title">Channel Name</h2>
+                  <span id="channel-subs-count" class="channel-subs">0 subscribers</span>
+                  <p id="channel-about-desc" class="channel-about-desc">About details...</p>
+                </div>
+              </div>
+              <button class="subscribe-btn" id="channel-subscribe-btn">Subscribe</button>
+            </div>
+          </div>
+          
+          <!-- Channel Tabs -->
+          <div class="channel-tabs-container">
+            <button class="channel-tab-btn active" id="channel-tab-videos">Videos</button>
+            <button class="channel-tab-btn" id="channel-tab-about">About</button>
+          </div>
+
+          <div class="channel-content-section" id="channel-content-videos">
+            <h3 class="section-title">Latest Videos</h3>
+            <div class="video-grid" id="channel-video-grid">
+              <!-- Dynamic channel videos -->
+            </div>
+          </div>
+
+          <div class="channel-content-section hidden" id="channel-content-about">
+            <div class="channel-about-card">
+              <div class="about-desc-section">
+                <h3>Description</h3>
+                <p id="channel-about-full-desc">Detailed channel description...</p>
+              </div>
+              <div class="channel-stats-box">
+                <h3>Stats</h3>
+                <div class="stat-row">
+                  <i data-lucide="users"></i>
+                  <span id="channel-about-subs">0 subscribers</span>
+                </div>
+                <div class="stat-row">
+                  <i data-lucide="video"></i>
+                  <span id="channel-about-videos">0 videos</span>
+                </div>
+                <div class="stat-row">
+                  <i data-lucide="eye"></i>
+                  <span id="channel-about-views">0 views</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+        
+        <!-- SUBSCRIPTIONS VIEW -->
+        <section id="view-subscriptions-list" class="app-view hidden">
+          <div class="section-header">
+            <h2>Your Subscriptions</h2>
+          </div>
+          
+          <div id="no-subs-message" class="empty-state-panel hidden">
+            <i data-lucide="users" class="empty-icon"></i>
+            <h3>No Subscriptions Yet</h3>
+            <p>Subscribe to your favorite channels, and their latest videos will appear here. Completely private, saved locally on your device.</p>
+            <button class="action-btn-pill primary" id="go-trending-btn">Discover Trending</button>
+          </div>
+          
+          <div class="subscriptions-layout" id="subs-layout">
+            <!-- Left Side: Subscribed channels list -->
+            <div class="subs-sidebar">
+              <h3>Channels</h3>
+              <ul class="subs-channel-list" id="subs-channels-ul">
+                <!-- Dynamic channel list items -->
+              </ul>
+            </div>
+            
+            <!-- Right Side: Subscriptions recent videos feed -->
+            <div class="subs-feed">
+              <div class="feed-header">
+                <h3 id="subs-feed-title">Latest Uploads</h3>
+                <button class="text-btn" id="refresh-subs-btn"><i data-lucide="refresh-cw"></i> Refresh</button>
+              </div>
+              <div class="loader-container hidden" id="subs-feed-loader">
+                <div class="spinner"></div>
+                <span>Fetching latest videos...</span>
+              </div>
+              <div class="video-grid" id="subs-video-grid">
+                <!-- Dynamic channel videos -->
+              </div>
+            </div>
+          </div>
+        </section>
+        
+        <!-- LIBRARY VIEW -->
+        <section id="view-library" class="app-view hidden">
+          <div class="library-grid">
+            
+            <!-- Left Side: Custom Playlists -->
+            <div class="library-column">
+              <div class="column-header">
+                <h2>Custom Playlists</h2>
+                <button class="action-btn-pill" id="create-playlist-btn">
+                  <i data-lucide="plus"></i> Create New
+                </button>
+              </div>
+              
+              <div id="no-playlists-message" class="empty-state-small hidden">
+                <p>No playlists created yet.</p>
+              </div>
+              
+              <div class="playlists-list" id="playlists-container-div">
+                <!-- Dynamic user playlists -->
+              </div>
+            </div>
+            
+            <!-- Right Side: Watch Later / Bookmarked Videos -->
+            <div class="library-column">
+              <div class="column-header">
+                <h2>Watch Later</h2>
+                <button class="text-btn" id="clear-watch-later-btn">Remove All</button>
+              </div>
+              
+              <div id="no-watch-later-message" class="empty-state-small hidden">
+                <p>Your list is empty.</p>
+              </div>
+              
+              <div class="vertical-video-list" id="watch-later-container">
+                <!-- Dynamic watch later videos -->
+              </div>
+            </div>
+            
+          </div>
+        </section>
+        
+        <!-- HISTORY VIEW -->
+        <section id="view-history-list" class="app-view hidden">
+          <div class="section-header">
+            <h2>Watch History</h2>
+            <button class="action-btn-pill danger" id="clear-history-btn"><i data-lucide="trash-2"></i> Clear Watch History</button>
+          </div>
+          
+          <div id="no-history-message" class="empty-state-panel hidden">
+            <i data-lucide="history" class="empty-icon"></i>
+            <h3>No History Yet</h3>
+            <p>Videos you watch will be saved in your history list here. You can clear your history anytime.</p>
+          </div>
+          
+          <div class="video-grid" id="history-video-grid">
+            <!-- Dynamic history video cards -->
+          </div>
+        </section>
+        
+        <!-- SETTINGS VIEW -->
+        <section id="view-settings-panel" class="app-view hidden">
+          <div class="settings-grid">
+            
+            <!-- Piped Server Settings -->
+            <div class="settings-card">
+              <h2><i data-lucide="server"></i> Piped API Server</h2>
+              <p class="settings-help">YouTube pulls search, channels, and comments via a privacy-friendly Piped API server. If your current server is down, you can switch it here.</p>
+              
+              <div class="form-group">
+                <label for="settings-api-instance">API Instance URL</label>
+                <div class="input-action-wrapper">
+                  <input type="text" id="settings-api-instance" value="https://api.piped.projectsegfau.lt">
+                  <button class="action-btn-pill" id="test-instance-btn">Test</button>
+                </div>
+                <span class="input-status-msg" id="instance-test-status"></span>
+              </div>
+              
+              <div class="form-group">
+                <label>Popular Fallback Servers</label>
+                <div class="fallback-servers-list">
+                  <button class="fallback-server-chip" data-url="https://api.piped.projectsegfau.lt">projectsegfau.lt (Working)</button>
+                  <button class="fallback-server-chip" data-url="https://piped.video/api">piped.video (Working)</button>
+                  <button class="fallback-server-chip" data-url="https://api.piped.private.coffee">private.coffee (Working)</button>
+                  <button class="fallback-server-chip" data-url="https://watchapi.whatever.social">whatever.social</button>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Visual Settings -->
+            <div class="settings-card">
+              <h2><i data-lucide="palette"></i> Themes & Styling</h2>
+              <p class="settings-help">Choose your layout theme and aesthetic presets.</p>
+              
+              <div class="form-group">
+                <label>App Theme</label>
+                <div class="theme-grid">
+                  <button class="theme-select-btn active" data-theme="default">
+                    <div class="theme-preview default"></div>
+                    <span>YouTube Dark</span>
+                  </button>
+                  <button class="theme-select-btn" data-theme="midnight">
+                    <div class="theme-preview midnight"></div>
+                    <span>Midnight Black</span>
+                  </button>
+                  <button class="theme-select-btn" data-theme="cyberpunk">
+                    <div class="theme-preview cyberpunk"></div>
+                    <span>Cyberpunk Neon</span>
+                  </button>
+                  <button class="theme-select-btn" data-theme="light">
+                    <div class="theme-preview light"></div>
+                    <span>YouTube Light</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Data Management -->
+            <div class="settings-card">
+              <h2><i data-lucide="database"></i> Data Management</h2>
+              <p class="settings-help">Backup, restore, or wipe your local data (subscriptions, history, playlists). All data is stored locally in your browser's LocalStorage and is never uploaded anywhere.</p>
+              
+              <div class="settings-actions-row">
+                <button class="action-btn-pill" id="export-data-btn"><i data-lucide="download"></i> Export Data</button>
+                <button class="action-btn-pill" id="import-data-btn"><i data-lucide="upload"></i> Import Data</button>
+                <input type="file" id="import-file-input" class="hidden" accept=".json">
+              </div>
+              
+              <div class="danger-zone">
+                <h3>Danger Zone</h3>
+                <div class="settings-actions-row">
+                  <button class="action-btn-pill danger" id="wipe-history-btn"><i data-lucide="trash-2"></i> Wipe History</button>
+                  <button class="action-btn-pill danger" id="wipe-all-btn"><i data-lucide="alert-triangle"></i> Reset App Data</button>
+                </div>
+              </div>
+            </div>
+            
+          </div>
+        </section>
+        
+      </div>
+      
+    </main>
+    
+  </div>
+
+  <!-- SHARE MODAL -->
+  <div id="share-modal" class="modal-overlay hidden">
+    <div class="modal-content share-modal-content animate-scale">
+      <div class="modal-header">
+        <h2>Share</h2>
+        <button class="close-btn" id="close-share-modal-btn"><i data-lucide="x"></i></button>
+      </div>
+      
+      <div class="modal-body">
+        <div class="share-social-grid">
+          <a href="#" class="share-social-btn twitter" id="share-tw" target="_blank" title="Share on Twitter / X">
+            <div class="social-icon-wrapper"><i data-lucide="twitter"></i></div>
+            <span>Twitter</span>
+          </a>
+          <a href="#" class="share-social-btn facebook" id="share-fb" target="_blank" title="Share on Facebook">
+            <div class="social-icon-wrapper"><i data-lucide="facebook"></i></div>
+            <span>Facebook</span>
+          </a>
+          <a href="#" class="share-social-btn whatsapp" id="share-wa" target="_blank" title="Share on WhatsApp">
+            <div class="social-icon-wrapper"><i data-lucide="message-square"></i></div>
+            <span>WhatsApp</span>
+          </a>
+          <a href="#" class="share-social-btn email" id="share-email" target="_blank" title="Share via Email">
+            <div class="social-icon-wrapper"><i data-lucide="mail"></i></div>
+            <span>Email</span>
+          </a>
+        </div>
+        
+        <div class="modal-divider"></div>
+        
+        <div class="share-link-section">
+          <input type="text" id="share-url-input" readonly>
+          <button class="action-btn-pill primary" id="copy-share-url-btn">Copy</button>
+        </div>
+        
+        <div class="share-options-section">
+          <label class="checkbox-container">
+            <input type="checkbox" id="share-start-checkbox">
+            <span class="checkmark"></span>
+            <span class="label-text">Start at <span id="share-start-time-label">0:00</span></span>
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PLAYLIST SELECTOR MODAL -->
+  <div id="playlist-modal" class="modal-overlay hidden">
+    <div class="modal-content animate-scale">
+      <div class="modal-header">
+        <h2>Save Video to Playlist</h2>
+        <button class="close-btn" id="close-modal-btn"><i data-lucide="x"></i></button>
+      </div>
+      
+      <div class="modal-body">
+        <div class="quick-add-to-watch-later">
+          <label class="checkbox-container">
+            <input type="checkbox" id="watch-later-checkbox">
+            <span class="checkmark"></span>
+            <span class="label-text"><i data-lucide="clock"></i> Watch Later</span>
+          </label>
+        </div>
+        
+        <div class="modal-divider"></div>
+        
+        <h3>Your Playlists</h3>
+        <div class="modal-playlists-list" id="modal-playlists-container">
+          <!-- Dynamic playlists list with checkboxes -->
+        </div>
+        
+        <div class="modal-new-playlist-form">
+          <input type="text" id="modal-new-playlist-input" placeholder="Create new playlist...">
+          <button class="action-btn-pill primary" id="modal-create-playlist-btn">Create</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING MINI NOW-PLAYING BAR -->
+  <div id="mini-now-playing" class="mini-now-playing hidden">
+    <div class="mini-np-info">
+      <div class="mini-np-thumb-wrap">
+        <img id="mini-np-thumb" class="mini-np-thumb" src="" alt="">
+      </div>
+      <div class="mini-np-text">
+        <span id="mini-np-title" class="mini-np-title">Now Playing</span>
+        <span id="mini-np-channel" class="mini-np-channel">Channel</span>
+      </div>
+    </div>
+    <div class="mini-np-controls">
+      <button class="mini-np-btn" id="mini-np-prev-btn" title="Previous">
+        <i data-lucide="skip-back"></i>
+      </button>
+      <button class="mini-np-btn primary" id="mini-np-play-btn" title="Play/Pause">
+        <i data-lucide="pause"></i>
+      </button>
+      <button class="mini-np-btn" id="mini-np-next-btn" title="Next">
+        <i data-lucide="skip-forward"></i>
+      </button>
+      <button class="mini-np-btn" id="mini-np-open-btn" title="Open player">
+        <i data-lucide="chevron-up"></i>
+      </button>
+      <button class="mini-np-btn" id="mini-np-close-btn" title="Close">
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav class="bottom-nav">
+    <a href="#" class="bottom-nav-item active" id="bottom-nav-home">
+      <i data-lucide="home"></i>
+      <span>Home</span>
+    </a>
+    <a href="#" class="bottom-nav-item" id="bottom-nav-shorts">
+      <i data-lucide="zap"></i>
+      <span>Shorts</span>
+    </a>
+    <a href="#" class="bottom-nav-item" id="bottom-nav-subscriptions">
+      <i data-lucide="users"></i>
+      <span class="bottom-badge hidden" id="bottom-sub-badge">0</span>
+      <span>Subscriptions</span>
+    </a>
+    <a href="#" class="bottom-nav-item" id="bottom-nav-library">
+      <i data-lucide="folder-heart"></i>
+      <span>Library</span>
+    </a>
+  </nav>
+
+  <!-- Hidden Background Audio Player -->
+  <audio id="bg-audio-player" style="display: none;"></audio>
+
+  <!-- Application Logic -->
+  <script src="app.js"></script>
+</body>
+</html>
